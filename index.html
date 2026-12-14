@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b1f17">
+<title>ひだまり武具店</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#120b1c;color:#f6e7c1;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",system-ui,sans-serif;overscroll-behavior:none}
+body{display:flex;justify-content:center}
+#app{position:relative;width:100%;max-width:430px;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#241733;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{font-family:inherit;cursor:pointer}
+#hud{flex:none;display:flex;align-items:center;gap:10px;padding:6px 10px;background:#2b1f17;border-bottom:3px solid #c8a35a;font-weight:700;font-size:14px;white-space:nowrap}
+#hud .sp{flex:1}
+.phase{font-size:11px;padding:2px 6px;border-radius:3px;background:#5a4636}
+.phase.open{background:#2f7a4a}
+#hudGold{color:#ffd84a}
+#hudRep{color:#ff9ec0}
+.menuBtn{background:#5a4636;color:#f6e7c1;border:0;border-radius:4px;width:30px;height:28px;font-size:16px}
+#scene{flex:none;display:block;width:100%;height:auto;aspect-ratio:160/150;image-rendering:crisp-edges;image-rendering:pixelated;background:#5fa847}
+#panel{flex:1;min-height:0;display:flex;flex-direction:column;background:#3b2a1f;border-top:3px solid #c8a35a}
+#tabs{flex:none;display:flex;background:#2b1f17}
+.tab{flex:1;padding:9px 0;background:#2b1f17;color:#b9a47a;border:0;border-bottom:3px solid transparent;font-weight:700;font-size:14px}
+.tab.on{color:#ffd84a;border-bottom-color:#ffd84a;background:#3b2a1f}
+#content{flex:1;min-height:0;overflow-y:auto;padding:8px;-webkit-overflow-scrolling:touch}
+#footer{flex:none;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));display:flex;gap:6px;background:#2b1f17;border-top:2px solid #5a4636}
+.btn{background:#c8a35a;color:#2b1f17;border:0;border-bottom:3px solid #8a6a2e;padding:8px 12px;border-radius:4px;font-weight:700;font-size:14px}
+.btn:active{transform:translateY(2px);border-bottom-width:1px}
+.btn.sub{background:#5a4636;color:#f6e7c1;border-bottom-color:#2b1f17}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.big{flex:1;width:100%;padding:12px;font-size:16px}
+.btn.small{padding:5px 8px;font-size:12px}
+.btn.on{background:#2f7a4a;color:#fff;border-bottom-color:#1c4a2c}
+.row{display:flex;align-items:center;gap:8px;background:#2b1f17;border:2px solid #5a4636;border-radius:4px;padding:6px;margin-bottom:6px}
+.row.dim{opacity:.45}
+.row .grow{flex:1;min-width:0}
+.ico{width:36px;height:36px;image-rendering:pixelated;flex:none;background:#4a3a2e;border-radius:3px}
+.nm{font-weight:700;font-size:14px}
+.sm{font-size:11px;color:#c9b88e}
+.tag{font-size:10px;padding:1px 5px;border-radius:3px;background:#5a4636;margin-left:4px;vertical-align:middle}
+.tag.rare{background:#a8892a;color:#2b1f17}
+.good{color:#8fe3a0}.bad{color:#ff9a8a}.note{color:#c9b88e}
+.btns{display:flex;flex-direction:column;gap:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.slot{background:#2b1f17;border:2px solid #5a4636;border-radius:4px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.slot.empty{justify-content:center;min-height:120px;color:#9c8a66;border-style:dashed;font-size:22px}
+.slot.empty small{font-size:12px}
+.slot .two{display:flex;gap:4px;width:100%}
+.slot .two .btn{flex:1}
+.two{display:flex;gap:8px}
+.stats{display:flex;justify-content:space-around;font-size:13px;margin-bottom:6px}
+.bar{height:8px;background:#2b1f17;border:1px solid #5a4636;border-radius:4px;overflow:hidden;margin-bottom:8px}
+.bar>div{height:100%;background:#c8a35a;width:0}
+.log{font-size:13px;line-height:1.55}
+.log div{padding:1px 0}
+h3{margin:0 0 8px;font-size:16px;color:#ffd84a}
+.up p{margin:2px 0 6px;font-size:12px;color:#c9b88e}
+#toast{position:absolute;left:50%;top:48px;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:6px 14px;border-radius:14px;font-size:13px;z-index:30;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
+#modal{position:absolute;inset:0;background:rgba(10,5,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.hidden{display:none!important}
+.dialog{background:#3b2a1f;border:3px solid #c8a35a;border-radius:6px;padding:14px;width:100%;max-height:88%;overflow-y:auto}
+.dialog p{margin:6px 0;font-size:14px;line-height:1.6}
+.dialog .who{font-weight:700;color:#ffd84a}
+.dialog .say{font-size:15px}
+.dialog .btn{margin-top:6px}
+.dialog ol{margin:6px 0;padding-left:20px;font-size:13px;line-height:1.7}
+textarea{width:100%;height:110px;background:#2b1f17;color:#f6e7c1;border:2px solid #5a4636;border-radius:4px;font-size:11px;padding:6px;-webkit-user-select:text;user-select:text}
+table.rep{width:100%;border-collapse:collapse;font-size:14px}
+table.rep td{padding:3px 2px;border-bottom:1px solid #5a4636}
+table.rep td:last-child{text-align:right;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div id="hudDay">Day 1</div>
+    <div id="hudPhase" class="phase">準備中</div>
+    <div class="sp"></div>
+    <div id="hudGold">0G</div>
+    <div id="hudRep">★0</div>
+    <button class="menuBtn" data-act="menu" aria-label="メニュー">☰</button>
+  </div>
+  <canvas id="scene" width="160" height="150"></canvas>
+  <div id="panel">
+    <div id="tabs"></div>
+    <div id="content"></div>
+    <div id="footer"></div>
+  </div>
+  <div id="toast"></div>
+  <div id="modal" class="hidden"></div>
+</div>
+
+<script>
+'use strict';
+/* ==========================================================
+   ひだまり武具店（箱庭マップ刷新版）
+   単一HTMLで完結 / 画像ファイルなしでも動く
+   ----------------------------------------------------------
+   【ファイルの読み方】
+   1. 設定とアイテムデータ   … 商品や値段を増やしたいときはここ
+   2. ドット絵データ         … 絵を描き換えたいときはここ
+   3. 状態・保存
+   4. 営業シミュレーション   … お客さんの動き・購入判断
+   5. 画面（Canvas描画）     … 草原・道・木造店舗・棚・カウンター・キャラ
+   6. 画面（操作パネル）
+   ========================================================== */
+
+/* ---------- 1. 設定とアイテムデータ ---------- */
+const CONFIG = {
+  startGold: 300,
+  baseSlots: 4,
+  maxSlots: 8,
+  stackMax: 3,                       // 1枠に並べられる個数
+  slotCosts: [150, 400, 900, 1800],  // 5〜8枠目の解放費用
+  routes: [
+    { name: '村の行商人',   cost: 0 },
+    { name: '街の武器商人', cost: 400 },
+    { name: '王都の闇商人', cost: 1500 },
+  ],
+  adCosts: [200, 500, 1200],         // 宣伝ビラ Lv1〜3
+  saveKey: 'hidamari_bugu_save_v1',
+};
+
+const TYPE_NAMES = { sword: '剣', shield: '盾', armor: '鎧', helmet: '兜' };
+const TIERS = [
+  { name: 'お買い得', mult: 0.85 },
+  { name: 'ふつう',   mult: 1.0 },
+  { name: '強気',     mult: 1.2 },
+];
+
+// cost=仕入れ値の目安 / price=相場の目安 / stock=1日の入荷数 / appear=入荷する確率
+// pal = 色（a=メイン b=影 c=ハイライト）
+const ITEMS = [
+  // --- 村の行商人 ---
+  { id:'short_sword',   name:'ショートソード',   type:'sword',  route:0, cost:30,  price:50,  stock:[2,5], appear:1,
+    pal:{a:'#c8d0d8',b:'#7c8794',c:'#f4f8ff'} },
+  { id:'wood_shield',   name:'木の盾',           type:'shield', route:0, cost:20,  price:36,  stock:[2,5], appear:1,
+    pal:{a:'#a06a35',b:'#6e4520',c:'#c88f52'} },
+  { id:'leather_armor', name:'革の鎧',           type:'armor',  route:0, cost:45,  price:75,  stock:[2,4], appear:1,
+    pal:{a:'#b5793a',b:'#7a4f22',c:'#d8a060'} },
+  { id:'leather_cap',   name:'革の帽子',         type:'helmet', route:0, cost:15,  price:28,  stock:[2,5], appear:1,
+    pal:{a:'#b5793a',b:'#7a4f22',c:'#d8a060'} },
+  // --- 街の武器商人 ---
+  { id:'long_sword',    name:'ロングソード',     type:'sword',  route:1, cost:90,  price:150, stock:[1,4], appear:0.9,
+    pal:{a:'#e2e8f0',b:'#8a97a6',c:'#ffffff'} },
+  { id:'iron_shield',   name:'鉄の盾',           type:'shield', route:1, cost:70,  price:120, stock:[1,4], appear:0.9,
+    pal:{a:'#9aa4b0',b:'#5f6a77',c:'#d4dbe3'} },
+  { id:'chain_mail',    name:'くさりかたびら',   type:'armor',  route:1, cost:140, price:230, stock:[1,3], appear:0.9,
+    pal:{a:'#aab4bf',b:'#68727e',c:'#e2e8ee'} },
+  { id:'iron_helm',     name:'鉄かぶと',         type:'helmet', route:1, cost:55,  price:95,  stock:[1,4], appear:0.9,
+    pal:{a:'#9aa4b0',b:'#5f6a77',c:'#d4dbe3'} },
+  // --- 王都の闇商人（レア）---
+  { id:'flame_sword',   name:'ほのおの剣',       type:'sword',  route:2, cost:400, price:700, stock:[1,1], appear:0.5, rare:true,
+    pal:{a:'#ff7a3d',b:'#c43a12',c:'#ffd27a'} },
+  { id:'dragon_shield', name:'ドラゴンシールド', type:'shield', route:2, cost:350, price:620, stock:[1,1], appear:0.5, rare:true,
+    pal:{a:'#2f8f5b',b:'#1c5c3a',c:'#6fd39a'} },
+  { id:'mithril_armor', name:'ミスリルの鎧',     type:'armor',  route:2, cost:600, price:1000,stock:[1,1], appear:0.5, rare:true,
+    pal:{a:'#6fd0e8',b:'#3a8fb0',c:'#c9f4ff'} },
+  { id:'hero_helm',     name:'ゆうしゃの兜',     type:'helmet', route:2, cost:300, price:520, stock:[1,1], appear:0.5, rare:true,
+    pal:{a:'#e6c84a',b:'#a8892a',c:'#fff3a8'} },
+];
+const ITEM_BY_ID = {};
+ITEMS.forEach(it => { ITEM_BY_ID[it.id] = it; });
+
+// お客さんの種類。pref = 種類ごとの好み（大きいほど好き）
+const CLASSES = [
+  { id:'warrior',  name:'戦士',     head:'warrior',
+    pal:{H:'#aab4c0',B:'#c0392b',b:'#8e2a20',L:'#5a4636',k:'#2f241c',w:'#cfd6de'},
+    pref:{sword:3, shield:2, armor:2, helmet:1.5} },
+  { id:'mage',     name:'魔法使い', head:'mage',
+    pal:{H:'#5b49c8',B:'#6a4fd0',b:'#4a36a0',L:'#4a36a0',k:'#2f241c',w:'#8a5a2c'},
+    pref:{sword:0.5, shield:0.5, armor:2, helmet:3} },
+  { id:'traveler', name:'旅人',     head:'traveler',
+    pal:{H:'#3f8f5a',B:'#b98a4a',b:'#8a6430',L:'#6b4a2a',k:'#2f241c',w:'#8a5a2c'},
+    pref:{sword:2, shield:2, armor:2, helmet:2} },
+];
+const SHOPKEEPER = { id:'shopkeeper', head:'warrior',
+  pal:{H:'#d94f3d',B:'#f0e6c8',b:'#c9bb94',L:'#5a4636',k:'#2f241c',w:'#f0e6c8'} };
+
+/* ---------- 2. ドット絵データ ----------
+   文字 = 色。 o:輪郭 h:茶 g:金 d:暗 s:肌 e:目
+   アイテムは a/b/c を各商品の pal で置き換える。
+   ★PNGに差し替えたいときは、下の ITEM_IMAGES / CHAR_IMAGES に
+     ファイルのパスを書くだけで、ドット絵の代わりに表示される。 */
+const ITEM_IMAGES = {};  // 例）ITEM_IMAGES.short_sword = 'assets/icons/short_sword.png';
+const CHAR_IMAGES = {};  // 例）CHAR_IMAGES.warrior = 'assets/sprites/warrior.png';
+
+const FIXED_PAL = { o:'#1a1020', h:'#7a4a22', g:'#e6c84a', d:'#2a1a2a', s:'#f2c9a0', e:'#2a1a2a' };
+
+const SPRITES = {            // 12x12
+  sword: [
+    '.....oo.....',
+    '....occo....',
+    '....ocao....',
+    '....ocao....',
+    '....ocao....',
+    '....ocao....',
+    '....obao....',
+    '.oggggggggo.',
+    '....ohho....',
+    '....ohho....',
+    '....oggo....',
+    '.....oo.....',
+  ],
+  shield: [
+    '.oooooooooo.',
+    'occaaaaaaaao',
+    'occaaggaaabo',
+    'ocaaaggaaabo',
+    'oaaggggggabo',
+    'oaaggggggabo',
+    'oaaaaggaaabo',
+    'oaaaaggaaabo',
+    '.obaaggaabo.',
+    '..obaaaabo..',
+    '...obbbbo...',
+    '....oooo....',
+  ],
+  armor: [
+    '.oooo..oooo.',
+    'ocaaaooaaaco',
+    'ooaaaaaaaaoo',
+    '.ocaaaaaabo.',
+    '.ocaaggaabo.',
+    '.ocaaggaabo.',
+    '.ocaaaaaabo.',
+    '.ohhhhhhhho.',
+    '.obaaaaaabo.',
+    '.obaaaaaabo.',
+    '.obbbbbbbbo.',
+    '..oooooooo..',
+  ],
+  helmet: [
+    '....oooo....',
+    '...occaao...',
+    '..occaaaao..',
+    '..ocaaaaabo.',
+    '.occaaaaaabo',
+    '.oaaaaaaaabo',
+    '.ooooooooooo',
+    '.oaaodddoaao',
+    '.obaodddobao',
+    '..ooooooooo.',
+    '............',
+    '............',
+  ],
+};
+
+// 人物 10x14（頭3行 + 体11行）。H:帽子/髪 B:服 b:服の影 L:ズボン k:靴 w:持ち物
+const PERSON_HEAD = {
+  warrior:  ['...oHHo...', '..oHHHHo..', '..oHHHHo..'],
+  mage:     ['....oo....', '...oHHo...', '.ooHHHHoo.'],
+  traveler: ['..oooooo..', '.oHHHHHHo.', '.oHHHHHHo.'],
+};
+const PERSON_BODY_A = [
+  '..osesso..',
+  '..osssso..',
+  '...oooo...',
+  '.oBBBBBBo.',
+  'owBBBBBBbo',
+  'owBBBBBBbo',
+  '.oBBBBBBo.',
+  '..oLLLLo..',
+  '..oLooLo..',
+  '..okooko..',
+  '...oo.oo..',
+];
+const PERSON_BODY_B = PERSON_BODY_A.slice(0, 8).concat([
+  '...oLLo...',
+  '...okko...',
+  '....oo....',
+]);
+
+// ふきだしアイコン 5x5
+const BUBBLE_ICONS = {
+  heart: { col:'#ff4f7a', rows:['.#.#.','#####','#####','.###.','..#..'] },
+  ask:   { col:'#e0a800', rows:['.###.','...#.','..##.','.....','..#..'] },
+  no:    { col:'#8a909c', rows:['#...#','.#.#.','..#..','.#.#.','#...#'] },
+};
+
+/* ---------- ユーティリティ ---------- */
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = n => Math.round(n).toLocaleString('ja-JP');
+function weightedPick(list, weights) {
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++) { r -= weights[i]; if (r <= 0) return list[i]; }
+  return list[list.length - 1];
+}
+
+/* ---------- 3. 状態・保存 ---------- */
+const G = { ctx:null, tab:'buy', phase:'prep', sim:null, modalOpen:false, last:0, time:0, imgs:{}, iconCache:{} };
+let S = null;   // セーブされるゲーム状態
+
+function newState() {
+  return {
+    v: 1, day: 1, gold: CONFIG.startGold, rep: 0,
+    slots: CONFIG.baseSlots, route: 0, ad: 0, helpSeen: false,
+    inv: {},                                   // 倉庫  id -> {qty, avg(平均仕入れ値)}
+    shelf: new Array(CONFIG.baseSlots).fill(null), // 棚  {id, qty, avg, tier}
+    offers: {},                                // 今日の仕入れ  id -> {qty, cost}
+    market: {},                                // 今日の相場    id -> 価格
+  };
+}
+
+// 1日の始まりに、仕入れ品と相場を決める。救済が発生したら true
+function genDay() {
+  S.offers = {}; S.market = {};
+  for (const it of ITEMS) {
+    S.market[it.id] = Math.max(1, Math.round(it.price * rnd(0.9, 1.12)));
+    if (it.route > S.route) continue;
+    if (Math.random() > it.appear) continue;
+    S.offers[it.id] = { qty: randInt(it.stock[0], it.stock[1]), cost: Math.max(1, Math.round(it.cost * rnd(0.85, 1.2))) };
+  }
+  // 詰み防止：お金も商品もほぼ無いときは差し入れ
+  const hasStock = Object.keys(S.inv).length > 0 || S.shelf.some(Boolean);
+  if (!hasStock && S.gold < 30) { S.gold += 60; return true; }
+  return false;
+}
+
+function save() {
+  try { localStorage.setItem(CONFIG.saveKey, JSON.stringify(S)); } catch (e) { /* 保存できない環境では無視 */ }
+}
+
+function sanitizeState(o) {
+  if (!o || typeof o !== 'object') throw new Error('bad data');
+  const num = (v, d, min, max) => Number.isFinite(v) ? Math.min(max, Math.max(min, Math.floor(v))) : d;
+  const s = newState();
+  s.day = num(o.day, 1, 1, 99999);
+  s.gold = num(o.gold, CONFIG.startGold, 0, 1e9);
+  s.rep = num(o.rep, 0, 0, 1e6);
+  s.slots = num(o.slots, CONFIG.baseSlots, CONFIG.baseSlots, CONFIG.maxSlots);
+  s.route = num(o.route, 0, 0, CONFIG.routes.length - 1);
+  s.ad = num(o.ad, 0, 0, CONFIG.adCosts.length);
+  s.helpSeen = !!o.helpSeen;
+  if (o.inv && typeof o.inv === 'object') {
+    for (const id of Object.keys(o.inv)) {
+      if (!ITEM_BY_ID[id]) continue;
+      const v = o.inv[id] || {};
+      const q = num(v.qty, 0, 0, 9999);
+      if (q > 0) s.inv[id] = { qty: q, avg: Number.isFinite(v.avg) ? Math.max(0, v.avg) : ITEM_BY_ID[id].cost };
+    }
+  }
+  s.shelf = [];
+  for (let i = 0; i < s.slots; i++) {
+    const v = Array.isArray(o.shelf) ? o.shelf[i] : null;
+    const q = v ? num(v.qty, 0, 0, 99) : 0;
+    if (v && ITEM_BY_ID[v.id] && q > 0) {
+      s.shelf.push({ id: v.id, qty: Math.min(CONFIG.stackMax, q), avg: Number.isFinite(v.avg) ? Math.max(0, v.avg) : ITEM_BY_ID[v.id].cost, tier: num(v.tier, 1, 0, 2) });
+    } else s.shelf.push(null);
+  }
+  if (o.offers && typeof o.offers === 'object') {
+    for (const id of Object.keys(o.offers)) {
+      const v = o.offers[id];
+      if (ITEM_BY_ID[id] && v) s.offers[id] = { qty: num(v.qty, 0, 0, 99), cost: num(v.cost, ITEM_BY_ID[id].cost, 1, 1e7) };
+    }
+  }
+  if (o.market && typeof o.market === 'object') {
+    for (const id of Object.keys(o.market)) if (ITEM_BY_ID[id]) s.market[id] = num(o.market[id], ITEM_BY_ID[id].price, 1, 1e7);
+  }
+  return s;
+}
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(CONFIG.saveKey);
+    if (!raw) return null;
+    return sanitizeState(JSON.parse(raw));
+  } catch (e) { return null; }
+}
+
+function ensureMarket() {
+  if (Object.keys(S.market).length < ITEMS.length) genDay();
+}
+
+/* ---------- 在庫・棚の操作 ---------- */
+const slotPrice = sl => Math.max(1, Math.round(S.market[sl.id] * TIERS[sl.tier].mult));
+
+function buyItem(id, n) {
+  const o = S.offers[id];
+  if (!o || o.qty <= 0) return;
+  n = Math.min(n, o.qty, Math.floor(S.gold / o.cost));
+  if (n <= 0) { toast('ゴールドが足りません'); return; }
+  S.gold -= o.cost * n; o.qty -= n;
+  const inv = S.inv[id] || (S.inv[id] = { qty: 0, avg: 0 });
+  inv.avg = (inv.avg * inv.qty + o.cost * n) / (inv.qty + n);
+  inv.qty += n;
+  save(); renderAll();
+}
+
+function returnSlot(i) {
+  const s = S.shelf[i]; if (!s) return;
+  const inv = S.inv[s.id] || (S.inv[s.id] = { qty: 0, avg: 0 });
+  inv.avg = (inv.avg * inv.qty + s.avg * s.qty) / (inv.qty + s.qty);
+  inv.qty += s.qty;
+  S.shelf[i] = null;
+}
+
+function placeOnShelf(i, id) {
+  const inv = S.inv[id]; if (!inv || inv.qty <= 0) return;
+  let sl = S.shelf[i];
+  if (sl && sl.id !== id) { returnSlot(i); sl = null; }
+  const room = sl ? CONFIG.stackMax - sl.qty : CONFIG.stackMax;
+  const n = Math.min(room, inv.qty);
+  if (n <= 0) { toast('この枠はいっぱいです'); return; }
+  if (!sl) sl = S.shelf[i] = { id, qty: 0, avg: 0, tier: 1 };
+  sl.avg = (sl.avg * sl.qty + inv.avg * n) / (sl.qty + n);
+  sl.qty += n;
+  inv.qty -= n;
+  if (inv.qty <= 0) delete S.inv[id];
+}
+
+/* ---------- 4. 営業シミュレーション（箱庭マップ導線） ---------- */
+// 画面 160x150：
+// 木造店舗は x:26..134, y:16..106（床は y:24..100）
+// 入口は店舗下辺の中央 x:72..88, y:100..106。手前の石畳の道は x:72..88, y:106..150
+const ROOM = { left: 26, right: 134, top: 16, bottom: 106, floorTop: 24, floorBottom: 100 };
+const SHELF = { x0: 54, cellW: 19, rowY: [25, 45] }; // 4列×2段（8枠）を店舗奥の展示棚に配置
+const DOOR_OUT = { x: 80, y: 112 };
+const DOOR_IN = { x: 80, y: 94 };
+const AISLE_Y = 74;
+const COUNTER_SPOT = { x: 96, y: 88 };
+const SHOPKEEPER_SPOT = { x: 104, y: 74 };
+
+function slotRect(i) {
+  return {
+    x: SHELF.x0 + (i % 4) * SHELF.cellW,
+    y: SHELF.rowY[Math.floor(i / 4)],
+    w: 16,
+    h: 16,
+  };
+}
+
+function startOpen() {
+  if (!S.shelf.some(sl => sl && sl.qty > 0)) { toast('棚が空っぽです。商品を並べましょう'); return; }
+  save();
+  const quota = Math.min(24, 6 + S.ad * 2 + Math.floor(S.rep / 8));
+  G.phase = 'open';
+  G.sim = { customers: [], spawned: 0, quota, spawnT: 0.4, speed: 1, closing: false, counter: null, haggleC: null,
+            fx: [], nextId: 1, log: [], stats: { visits: 0, sold: 0, revenue: 0, cost: 0, rep: 0 } };
+  renderAll();
+}
+
+function log(text, cls) {
+  const sim = G.sim; if (!sim) return;
+  sim.log.push({ text, cls: cls || '' });
+  if (sim.log.length > 60) sim.log.shift();
+  const el = $('log');
+  if (el) {
+    const d = document.createElement('div');
+    if (cls) d.className = cls;
+    d.textContent = text;
+    el.appendChild(d);
+    while (el.childNodes.length > 60) el.removeChild(el.firstChild);
+    const c = $('content'); c.scrollTop = c.scrollHeight;
+  }
+}
+
+function spawnCustomer() {
+  const sim = G.sim;
+  const filled = [];
+  S.shelf.forEach((sl, i) => { if (sl && sl.qty > 0) filled.push(i); });
+  if (!filled.length) return;
+  const cls = pick(CLASSES);
+  const r = Math.random(), richP = Math.min(0.35, 0.05 + S.rep * 0.004), normP = 0.4;
+  let wealth, budget;
+  if (r < richP) { wealth = 'rich'; budget = randInt(600, 1400); }
+  else if (r < richP + normP) { wealth = 'normal'; budget = randInt(120, 350); }
+  else { wealth = 'poor'; budget = randInt(40, 95); }
+  const target = { poor: 60, normal: 180, rich: 800 }[wealth];
+  const weights = filled.map(i => {
+    const sl = S.shelf[i], it = ITEM_BY_ID[sl.id], price = slotPrice(sl);
+    const aff = price <= budget ? 1 : 0.15;
+    const fit = 1 / (1 + Math.abs(Math.log(price / target)));
+    return (cls.pref[it.type] || 1) * aff * fit;
+  });
+  const slot = weightedPick(filled, weights);
+  const sr = slotRect(slot);
+  const bx = clamp(sr.x + 8 + randInt(-2, 2), ROOM.left + 8, ROOM.right - 8);
+  const by = clamp(sr.y + 20, ROOM.floorTop + 8, AISLE_Y - 2);
+  sim.customers.push({
+    id: sim.nextId++, cls, wealth, budget, f: rnd(0.9, 1.15), slot, itemId: S.shelf[slot].id,
+    x: 80, y: 156,
+    path: [
+      { x: 80, y: DOOR_OUT.y },
+      { x: DOOR_IN.x, y: DOOR_IN.y },
+      { x: DOOR_IN.x, y: AISLE_Y },
+      { x: bx, y: AISLE_Y },
+      { x: bx, y: by },
+    ],
+    speed: 26,
+    state: 'toShelf', t: 0, anim: Math.random(), flip: false, moving: true, icon: null,
+    price: 0, haggle: false, ask: 0, gone: false,
+  });
+  sim.spawned++; sim.stats.visits++;
+  updateOpenStats();
+}
+
+function stepPath(c, dt) {
+  let move = c.speed * dt;
+  while (move > 0 && c.path.length) {
+    const p = c.path[0], dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy);
+    if (d <= move) { c.x = p.x; c.y = p.y; c.path.shift(); move -= d; if (Math.abs(dx) > 0.5) c.flip = dx < 0; }
+    else { c.x += dx / d * move; c.y += dy / d * move; if (Math.abs(dx) > 0.5) c.flip = dx < 0; move = 0; }
+  }
+  c.moving = c.path.length > 0;
+  return c.path.length === 0;
+}
+
+function leaveC(c, icon) {
+  const sim = G.sim;
+  if (sim.counter === c) sim.counter = null;
+  c.state = 'leave';
+  c.path = [
+    { x: DOOR_IN.x, y: AISLE_Y },
+    { x: DOOR_IN.x, y: DOOR_IN.y },
+    { x: DOOR_OUT.x, y: DOOR_OUT.y },
+    { x: 80, y: 158 },
+  ];
+  c.moving = true;
+  if (icon) c.icon = { type: icon, t: 1.6 };
+}
+
+// 棚の前で品定めを終えたとき：買うか、帰るか、値引きを頼むか
+function decide(c) {
+  const sim = G.sim;
+  const sl = S.shelf[c.slot];
+  if (!sl || sl.qty <= 0 || sl.id !== c.itemId) {
+    log(`${c.cls.name}は目当ての商品がなくて帰った…`, 'note');
+    return leaveC(c, 'no');
+  }
+  const it = ITEM_BY_ID[sl.id], price = slotPrice(sl), market = S.market[sl.id];
+  if (price > c.budget) {
+    log(`${c.cls.name}「${it.name}は予算オーバーだ…」`, 'bad');
+    return leaveC(c, 'no');
+  }
+  const ratio = price / (market * c.f);   // 1を超えると「高い」と感じる
+  if (ratio > 1.25) {
+    log(`${c.cls.name}「${it.name}は高いなあ…」`, 'bad');
+    return leaveC(c, 'no');
+  }
+  c.price = price;
+  c.haggle = ratio > 1 || Math.random() < 0.2;
+  if (c.haggle) {
+    const target = ratio > 1 ? Math.round(market * c.f) : Math.round(price * rnd(0.82, 0.92));
+    c.ask = Math.max(1, Math.min(price - 1, target));
+    if (c.ask >= price) c.haggle = false;
+  }
+  c.state = 'waitCounter';
+}
+
+function updateCustomer(c, dt) {
+  const sim = G.sim;
+  c.anim += dt;
+  if (c.icon) { c.icon.t -= dt; if (c.icon.t <= 0) c.icon = null; }
+  switch (c.state) {
+    case 'toShelf':
+      if (stepPath(c, dt)) { c.state = 'browse'; c.t = rnd(1.0, 1.8); }
+      break;
+    case 'browse':
+      c.t -= dt;
+      if (c.t <= 0) decide(c);
+      break;
+    case 'waitCounter':
+      if (!sim.counter) {
+        const sl = S.shelf[c.slot];
+        if (!sl || sl.qty <= 0 || sl.id !== c.itemId) {
+          log(`${c.cls.name}は売り切れで買えなかった…`, 'note');
+          leaveC(c, 'no'); break;
+        }
+        sim.counter = c;
+        c.path = [
+          { x: DOOR_IN.x, y: AISLE_Y },
+          { x: COUNTER_SPOT.x, y: AISLE_Y },
+          { x: COUNTER_SPOT.x, y: COUNTER_SPOT.y },
+        ];
+        c.state = 'toCounter';
+      }
+      break;
+    case 'toCounter':
+      if (stepPath(c, dt)) {
+        if (c.haggle) { c.state = 'haggling'; openHaggle(c); }
+        else { c.state = 'pay'; c.t = 0.6; }
+      }
+      break;
+    case 'haggling':
+      break;   // プレイヤーの選択待ち
+    case 'pay':
+      c.t -= dt;
+      if (c.t <= 0) completeSale(c, c.price);
+      break;
+    case 'leave':
+      if (stepPath(c, dt)) c.gone = true;
+      break;
+  }
+}
+
+function completeSale(c, price) {
+  const sim = G.sim;
+  const sl = S.shelf[c.slot];
+  if (!sl || sl.qty <= 0 || sl.id !== c.itemId) { leaveC(c, 'no'); return; }
+  const it = ITEM_BY_ID[sl.id];
+  const profit = Math.round(price - sl.avg);
+  sl.qty--;
+  S.gold += price;
+  sim.stats.revenue += price; sim.stats.cost += sl.avg; sim.stats.sold++;
+  const gain = 1 + (it.rare ? 1 : 0) + (c.discounted ? 1 : 0);
+  S.rep += gain; sim.stats.rep += gain;
+  if (sl.qty <= 0) S.shelf[c.slot] = null;
+  sim.fx.push({ x: COUNTER_SPOT.x + 2, y: COUNTER_SPOT.y - 14, t: 0 });
+  log(`${c.cls.name}が「${it.name}」を${fmt(price)}Gで購入！（利益 ${profit >= 0 ? '+' : ''}${fmt(profit)}G）`, profit >= 0 ? 'good' : 'bad');
+  updateHud(); updateOpenStats();
+  leaveC(c, 'heart');
+}
+
+function openHaggle(c) {
+  const sl = S.shelf[c.slot], it = ITEM_BY_ID[c.itemId];
+  showModal(`<div class="dialog">
+    <div class="who">${c.cls.name}</div>
+    <p class="say">「${it.name}、もう少し安くならない？」</p>
+    <div class="row"><img class="ico" src="${iconSrc(it)}" alt=""><div class="grow">
+      <div>提示価格 <b>${fmt(c.price)}G</b> → 希望 <b>${fmt(c.ask)}G</b></div>
+      <div class="sm">仕入れ平均 ${fmt(sl.avg)}G ／ 今日の相場 ${fmt(S.market[it.id])}G</div>
+      <div class="sm">断ると、買わずに帰ることもあります</div></div></div>
+    <div class="two"><button class="btn big" data-act="haggleYes">応じる<br>（${fmt(c.ask)}G）</button>
+    <button class="btn big sub" data-act="haggleNo">断る<br>（${fmt(c.price)}G）</button></div></div>`);
+}
+
+function resolveHaggle(accept) {
+  const sim = G.sim; if (!sim) { hideModal(); return; }
+  const c = sim.customers.find(x => x.state === 'haggling');
+  hideModal();
+  if (!c) return;
+  const it = ITEM_BY_ID[c.itemId];
+  if (accept) {
+    c.price = c.ask; c.discounted = true;
+    log(`値引きに応じた。${c.cls.name}は大満足！`, 'note');
+    c.state = 'pay'; c.t = 0.6;
+  } else {
+    const ratio = c.price / (S.market[c.itemId] * c.f);
+    if (Math.random() < (ratio <= 1 ? 0.75 : 0.35)) {
+      log(`断ったが、${c.cls.name}は「${it.name}」を定価で買ってくれる。`, 'note');
+      c.state = 'pay'; c.t = 0.6;
+    } else {
+      log(`交渉決裂…${c.cls.name}は帰ってしまった。`, 'bad');
+      leaveC(c, 'no');
+    }
+  }
+}
+
+function updateSim(dt) {
+  const sim = G.sim;
+  dt *= sim.speed;
+  const anyStock = S.shelf.some(sl => sl && sl.qty > 0);
+  if (!anyStock && !sim.closing) { sim.closing = true; log('商品が売り切れたので閉店します。', 'note'); renderOpenFooter(); }
+  if (!sim.closing && sim.spawned < sim.quota) {
+    sim.spawnT -= dt;
+    const active = sim.customers.filter(c => c.state !== 'leave').length;
+    if (sim.spawnT <= 0 && active < 4) { spawnCustomer(); sim.spawnT = rnd(1.4, 2.6); }
+  }
+  for (const c of sim.customers) updateCustomer(c, dt);
+  sim.customers = sim.customers.filter(c => !c.gone);
+  for (const f of sim.fx) f.t += dt;
+  sim.fx = sim.fx.filter(f => f.t < 0.8);
+  if ((sim.closing || sim.spawned >= sim.quota) && sim.customers.length === 0) finishDay();
+}
+
+function finishDay() {
+  const sim = G.sim;
+  const st = sim.stats;
+  const report = {
+    day: S.day, visits: st.visits, sold: st.sold, revenue: st.revenue, cost: st.cost,
+    profit: st.revenue - st.cost, rep: st.rep,
+    left: S.shelf.reduce((a, sl) => a + (sl ? sl.qty : 0), 0),
+  };
+  S.day++;
+  report.rescue = genDay();
+  report.gold = S.gold;
+  G.sim = null; G.phase = 'prep'; G.tab = 'buy';
+  save();
+  renderAll();
+  showReport(report);
+}
+
+/* ---------- 5. 画面（Canvas描画：箱庭マップ） ---------- */
+const W = 160, H = 150;
+
+const GRASS_PATCHES = [
+  [10, 14], [146, 20], [12, 68], [145, 76], [18, 124], [138, 128],
+  [44, 134], [116, 136], [6, 98], [150, 104],
+];
+const FLOWERS = [
+  [16, 36, '#fff4b8'], [142, 48, '#ffd4e5'], [14, 112, '#fff4b8'],
+  [144, 118, '#fff4b8'], [52, 122, '#ffd4e5'], [108, 124, '#fff4b8'],
+];
+const PATH_STONES = [
+  [76, 110, 8, 5], [75, 117, 10, 5], [77, 124, 7, 5],
+  [75, 131, 9, 5], [76, 138, 8, 5], [75, 145, 10, 5],
+];
+
+function drawRows(g, rows, pal, x, y, scale, flip) {
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r], w = row.length;
+    for (let c = 0; c < w; c++) {
+      const ch = row[flip ? w - 1 - c : c];
+      if (ch === '.' || !pal[ch]) continue;
+      g.fillStyle = pal[ch];
+      g.fillRect(x + c * scale, y + r * scale, scale, scale);
+    }
+  }
+}
+
+function itemPal(it) { return Object.assign({}, FIXED_PAL, it.pal); }
+
+function drawItem(g, it, x, y, scale) {
+  const im = G.imgs['item:' + it.id];
+  if (im) { g.drawImage(im, x, y, 12 * scale, 12 * scale); return; }
+  drawRows(g, SPRITES[it.type], itemPal(it), x, y, scale, false);
+}
+
+function drawPerson(g, kind, x, feetY, frame, flip) {
+  const im = G.imgs['char:' + kind.id];
+  const px = Math.round(x) - 5, py = Math.round(feetY) - 14;
+  if (im) { g.drawImage(im, px - 3, py - 2, 16, 16); return; }
+  const rows = PERSON_HEAD[kind.head].concat(frame ? PERSON_BODY_B : PERSON_BODY_A);
+  drawRows(g, rows, Object.assign({}, FIXED_PAL, kind.pal), px, py, 1, flip);
+}
+
+function drawBubble(g, type, cx, topY) {
+  const ic = BUBBLE_ICONS[type]; if (!ic) return;
+  const bx = Math.round(cx) - 4, by = topY - 11;
+  g.fillStyle = '#ffffff';
+  g.fillRect(bx + 1, by, 7, 9); g.fillRect(bx, by + 1, 9, 7);
+  g.fillRect(bx + 3, by + 9, 3, 1); g.fillRect(bx + 4, by + 10, 1, 1);
+  g.fillStyle = ic.col;
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (ic.rows[r][c] === '#') g.fillRect(bx + 2 + c, by + 2 + r, 1, 1);
+}
+
+function drawBed(g, x, y) {
+  // 枕・布団・木枠
+  g.fillStyle = '#5a3a1c'; g.fillRect(x, y, 16, 24);
+  g.fillStyle = '#f2e8d5'; g.fillRect(x + 2, y + 2, 12, 5);
+  g.fillStyle = '#4c78a8'; g.fillRect(x + 2, y + 7, 12, 14);
+  g.fillStyle = '#6c9bd0'; g.fillRect(x + 3, y + 8, 10, 4);
+}
+
+function drawFurnace(g, x, y) {
+  // 炉・作業台（火がゆらめく）
+  g.fillStyle = '#596068'; g.fillRect(x, y, 18, 16);
+  g.fillStyle = '#7b848e'; g.fillRect(x + 1, y + 1, 16, 4);
+  g.fillStyle = '#241818'; g.fillRect(x + 5, y + 7, 8, 7);
+  const flicker = Math.floor(G.time * 7) % 2;
+  g.fillStyle = flicker ? '#ff7a2f' : '#ffb838';
+  g.fillRect(x + 6, y + 9, 6, 4);
+  g.fillStyle = '#fff08a';
+  g.fillRect(x + 8, y + 10, 2, 2);
+}
+
+function drawCounter(g) {
+  // カウンター台（x:90..124, y:88..97）
+  g.fillStyle = '#4a2f17'; g.fillRect(89, 88, 36, 10);
+  g.fillStyle = '#d89f5e'; g.fillRect(90, 88, 34, 3);
+  g.fillStyle = '#9a6434'; g.fillRect(90, 91, 34, 6);
+  g.fillStyle = '#74492a';
+  g.fillRect(98, 91, 1, 6); g.fillRect(107, 91, 1, 6); g.fillRect(116, 91, 1, 6);
+  // 銭箱・金貨
+  g.fillStyle = '#2b1f17'; g.fillRect(115, 84, 8, 4);
+  g.fillStyle = '#e6c84a'; g.fillRect(117, 85, 4, 2);
+  g.fillStyle = '#ffd84a'; g.fillRect(93, 86, 4, 2);
+}
+
+function drawBackground(g) {
+  // 1. 外の草原
+  g.fillStyle = '#63ab49'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#53993b';
+  for (let y = 0; y < H; y += 8) {
+    for (let x = ((y / 8) % 2) * 8; x < W; x += 16) g.fillRect(x, y, 4, 2);
+  }
+  for (const [gx, gy] of GRASS_PATCHES) {
+    g.fillStyle = '#468630';
+    g.fillRect(gx, gy + 2, 6, 2); g.fillRect(gx + 1, gy, 2, 2); g.fillRect(gx + 4, gy + 1, 2, 2);
+  }
+  for (const [fx, fy, col] of FLOWERS) {
+    g.fillStyle = '#3d7a29'; g.fillRect(fx, fy + 1, 3, 2);
+    g.fillStyle = col; g.fillRect(fx + 1, fy, 2, 2);
+  }
+
+  // 2. 店舗前の踏み石の道（y:106..150）
+  g.fillStyle = '#c9b382'; g.fillRect(72, 106, 16, 44);
+  g.fillStyle = '#b39b6a'; g.fillRect(72, 106, 2, 44); g.fillRect(86, 106, 2, 44);
+  for (const [sx, sy, sw, sh] of PATH_STONES) {
+    g.fillStyle = '#8b929a'; g.fillRect(sx, sy, sw, sh);
+    g.fillStyle = '#b4bbc2'; g.fillRect(sx, sy, sw - 1, 2);
+  }
+
+  // 3. 木造店舗の外枠（木壁）と床
+  g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(ROOM.left + 2, ROOM.top + 3, ROOM.right - ROOM.left, ROOM.bottom - ROOM.top);
+  g.fillStyle = '#8c5828'; g.fillRect(ROOM.left, ROOM.top, ROOM.right - ROOM.left, ROOM.bottom - ROOM.top);
+  // 木壁の縦板（上壁・左右壁・下壁の入口脇）
+  g.fillStyle = '#6b3f19';
+  for (let x = ROOM.left; x < ROOM.right; x += 6) {
+    g.fillRect(x, ROOM.top, 1, 8);
+    g.fillRect(x, ROOM.floorBottom, 1, ROOM.bottom - ROOM.floorBottom);
+  }
+  for (let y = ROOM.top; y < ROOM.bottom; y += 6) {
+    g.fillRect(ROOM.left, y, 5, 1);
+    g.fillRect(ROOM.right - 5, y, 5, 1);
+  }
+  // 入口（下壁中央 x:72..88）
+  g.fillStyle = '#d4a66a'; g.fillRect(72, ROOM.floorBottom, 16, ROOM.bottom - ROOM.floorBottom);
+  g.fillStyle = '#5a3614'; g.fillRect(71, ROOM.floorBottom, 1, 6); g.fillRect(88, ROOM.floorBottom, 1, 6);
+
+  // 店内の床（木の板張り）
+  g.fillStyle = '#b98249';
+  g.fillRect(ROOM.left + 5, ROOM.floorTop, ROOM.right - ROOM.left - 10, ROOM.floorBottom - ROOM.floorTop);
+  g.fillStyle = '#a36e38';
+  for (let y = ROOM.floorTop + 5; y < ROOM.floorBottom; y += 6) {
+    g.fillRect(ROOM.left + 5, y, ROOM.right - ROOM.left - 10, 1);
+  }
+
+  // ラグ（中央通路）
+  g.fillStyle = '#e6c84a'; g.fillRect(70, 65, 20, 14);
+  g.fillStyle = '#9c3232'; g.fillRect(71, 66, 18, 12);
+
+  // 左奥：ベッド、右上：炉
+  drawBed(g, 33, 25);
+  drawFurnace(g, 110, 25);
+
+  // 商品棚（8枠：4列×2段）
+  for (let i = 0; i < CONFIG.maxSlots; i++) {
+    const r = slotRect(i);
+    g.fillStyle = '#5a3818'; g.fillRect(r.x - 1, r.y - 1, r.w + 2, r.h + 3);
+    if (i >= S.slots) {
+      g.fillStyle = 'rgba(25,15,10,0.55)'; g.fillRect(r.x, r.y, r.w, r.h);
+      continue;
+    }
+    const sl = S.shelf[i];
+    if (!sl) {
+      g.fillStyle = '#7c5027'; g.fillRect(r.x, r.y, r.w, r.h);
+      continue;
+    }
+    g.fillStyle = '#9c6936'; g.fillRect(r.x, r.y, r.w, r.h);
+    drawItem(g, ITEM_BY_ID[sl.id], r.x + 2, r.y + 2, 1);
+    g.fillStyle = '#ffd84a';
+    for (let k = 0; k < sl.qty; k++) g.fillRect(r.x + 1 + k * 4, r.y + 1, 3, 2);
+  }
+}
+
+function drawScene() {
+  const g = G.ctx;
+  drawBackground(g);
+  const list = [];
+  const bob = Math.floor(G.time * 1.6) % 2;
+  list.push({ y: SHOPKEEPER_SPOT.y, draw: () => drawPerson(g, SHOPKEEPER, SHOPKEEPER_SPOT.x, SHOPKEEPER_SPOT.y, bob, true) });
+  list.push({ y: 95, draw: () => drawCounter(g) });
+  if (G.sim) {
+    for (const c of G.sim.customers) {
+      list.push({ y: c.y, draw: () => {
+        const frame = c.moving ? Math.floor(c.anim * 6) % 2 : 0;
+        drawPerson(g, c.cls, c.x, c.y - (c.moving && frame ? 1 : 0), frame, c.flip);
+        const type = c.icon ? c.icon.type : ((c.state === 'browse' || c.state === 'haggling') ? 'ask' : null);
+        if (type) drawBubble(g, type, c.x, Math.round(c.y) - 14);
+      } });
+    }
+  }
+  list.sort((a, b) => a.y - b.y);
+  for (const e of list) e.draw();
+  if (G.sim) {
+    for (const f of G.sim.fx) {
+      g.fillStyle = '#ffd84a';
+      g.fillRect(Math.round(f.x), Math.round(f.y - f.t * 14), 3, 3);
+    }
+  }
+  if (G.phase !== 'open') { g.fillStyle = 'rgba(20,20,60,0.14)'; g.fillRect(0, 0, W, H); }
+}
+
+/* ---------- 画像（アイコン）---------- */
+function iconSrc(it) {
+  const im = G.imgs['item:' + it.id];
+  if (im) return im.src;
+  if (G.iconCache[it.id]) return G.iconCache[it.id];
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 36;
+  const g = cv.getContext('2d');
+  drawRows(g, SPRITES[it.type], itemPal(it), 0, 0, 3, false);
+  return (G.iconCache[it.id] = cv.toDataURL());
+}
+
+function preloadImages() {
+  const load = (key, src) => { const im = new Image(); im.onload = () => { G.imgs[key] = im; G.iconCache = {}; renderAll(); }; im.src = src; };
+  for (const k of Object.keys(ITEM_IMAGES)) load('item:' + k, ITEM_IMAGES[k]);
+  for (const k of Object.keys(CHAR_IMAGES)) load('char:' + k, CHAR_IMAGES[k]);
+}
+
+/* ---------- 6. 画面（操作パネル） ---------- */
+let toastTimer = null;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.opacity = 0; }, 1800);
+}
+function showModal(html) { G.modalOpen = true; const m = $('modal'); m.innerHTML = html; m.classList.remove('hidden'); }
+function hideModal() { G.modalOpen = false; $('modal').classList.add('hidden'); $('modal').innerHTML = ''; }
+
+function updateHud() {
+  $('hudDay').textContent = 'Day ' + S.day;
+  const p = $('hudPhase');
+  p.textContent = G.phase === 'open' ? '営業中' : '準備中';
+  p.className = 'phase' + (G.phase === 'open' ? ' open' : '');
+  $('hudGold').textContent = fmt(S.gold) + 'G';
+  $('hudRep').textContent = '★' + S.rep;
+}
+
+const TABS = [['buy', '仕入れ'], ['shelf', '陳列'], ['up', '強化']];
+
+function renderAll() {
+  updateHud();
+  const tabs = $('tabs'), content = $('content'), footer = $('footer');
+  if (G.phase === 'open' && G.sim) {
+    tabs.style.display = 'none'; tabs.innerHTML = ''; G.lastView = null;
+    content.innerHTML = `<div class="stats"><div>来店 <b id="stVisits">0</b>/<span id="stQuota">0</span></div><div>販売 <b id="stSold">0</b></div><div>売上 <b id="stRev">0</b>G</div></div>
+      <div class="bar"><div id="bar"></div></div><div class="log" id="log"></div>`;
+    for (const l of G.sim.log) {
+      const d = document.createElement('div'); if (l.cls) d.className = l.cls; d.textContent = l.text; $('log').appendChild(d);
+    }
+    updateOpenStats();
+    renderOpenFooter();
+    return;
+  }
+  const view = G.phase + ':' + G.tab;
+  const keep = G.lastView === view ? content.scrollTop : 0;   // 同じタブの再描画のときだけスクロール位置を保つ
+  G.lastView = view;
+  tabs.style.display = 'flex';
+  tabs.innerHTML = TABS.map(t => `<button class="tab${G.tab === t[0] ? ' on' : ''}" data-act="tab" data-tab="${t[0]}">${t[1]}</button>`).join('');
+  content.innerHTML = G.tab === 'buy' ? renderBuy() : G.tab === 'shelf' ? renderShelf() : renderUp();
+  content.scrollTop = keep;
+  footer.innerHTML = '<button class="btn big" data-act="open">開店する</button>';
+}
+
+function renderOpenFooter() {
+  const sim = G.sim; if (!sim) return;
+  $('footer').innerHTML =
+    [1, 2, 3].map(v => `<button class="btn${sim.speed === v ? ' on' : ' sub'}" data-act="speed" data-v="${v}">×${v}</button>`).join('') +
+    `<button class="btn sub" style="flex:1" data-act="closeShop"${sim.closing ? ' disabled' : ''}>${sim.closing ? '閉店準備中…' : '閉店する'}</button>`;
+}
+
+function updateOpenStats() {
+  const sim = G.sim; if (!sim || !$('stVisits')) return;
+  $('stVisits').textContent = sim.stats.visits;
+  $('stQuota').textContent = sim.quota;
+  $('stSold').textContent = sim.stats.sold;
+  $('stRev').textContent = fmt(sim.stats.revenue);
+  $('bar').style.width = Math.min(100, sim.spawned / sim.quota * 100) + '%';
+}
+
+function renderBuy() {
+  let h = `<div class="note sm" style="margin-bottom:6px">今日の仕入れ先：${CONFIG.routes.slice(0, S.route + 1).map(r => r.name).join('・')}</div>`;
+  for (const it of ITEMS) {
+    if (it.route > S.route) continue;
+    const o = S.offers[it.id];
+    const tag = `<span class="tag">${TYPE_NAMES[it.type]}</span>${it.rare ? '<span class="tag rare">レア</span>' : ''}`;
+    if (!o) {
+      h += `<div class="row dim"><img class="ico" src="${iconSrc(it)}" alt=""><div class="grow"><div class="nm">${it.name}${tag}</div><div class="sm">本日は入荷なし</div></div></div>`;
+      continue;
+    }
+    const margin = S.market[it.id] - o.cost;
+    const n3 = Math.min(3, o.qty, Math.floor(S.gold / o.cost));
+    h += `<div class="row${o.qty <= 0 ? ' dim' : ''}"><img class="ico" src="${iconSrc(it)}" alt="">
+      <div class="grow"><div class="nm">${it.name}${tag}</div>
+      <div class="sm">仕入れ ${fmt(o.cost)}G ／ 相場 ${fmt(S.market[it.id])}G ／ 残り ${o.qty}</div>
+      <div class="sm ${margin >= 0 ? 'good' : 'bad'}">見込み利益 ${margin >= 0 ? '+' : ''}${fmt(margin)}G</div></div>
+      <div class="btns"><button class="btn small" data-act="buy" data-id="${it.id}" data-n="1"${o.qty <= 0 || S.gold < o.cost ? ' disabled' : ''}>買う</button>
+      ${n3 >= 2 ? `<button class="btn small sub" data-act="buy" data-id="${it.id}" data-n="${n3}">×${n3}</button>` : ''}</div></div>`;
+  }
+  return h;
+}
+
+function renderShelf() {
+  let h = '<div class="grid">';
+  for (let i = 0; i < S.slots; i++) {
+    const sl = S.shelf[i];
+    if (!sl) { h += `<div class="slot empty" data-act="pick" data-slot="${i}"><div>＋</div><small>並べる</small></div>`; continue; }
+    const it = ITEM_BY_ID[sl.id];
+    h += `<div class="slot"><img class="ico" src="${iconSrc(it)}" alt=""><div class="nm">${it.name}</div>
+      <div class="sm">×${sl.qty}/${CONFIG.stackMax} ／ 相場 ${fmt(S.market[sl.id])}G</div>
+      <button class="btn small sub" style="width:100%" data-act="tier" data-slot="${i}">${TIERS[sl.tier].name}　${fmt(slotPrice(sl))}G</button>
+      <div class="two"><button class="btn small" data-act="pick" data-slot="${i}">追加・入替</button><button class="btn small sub" data-act="ret" data-slot="${i}">戻す</button></div></div>`;
+  }
+  h += '</div>';
+  const inv = Object.keys(S.inv).map(id => `${ITEM_BY_ID[id].name}×${S.inv[id].qty}`);
+  h += `<div class="sm" style="margin-top:10px">倉庫：${inv.length ? inv.join('、') : '空です（「仕入れ」で買いましょう）'}</div>`;
+  h += `<div class="sm" style="margin-top:6px">価格ボタンをタップすると、お買い得（相場×0.85）→ ふつう（×1.0）→ 強気（×1.2）と切り替わります。</div>`;
+  if (S.slots < CONFIG.maxSlots) h += '<div class="sm" style="margin-top:6px">棚を増やすには「強化」タブへ。</div>';
+  return h;
+}
+
+function renderUp() {
+  let h = '';
+  // 棚
+  if (S.slots < CONFIG.maxSlots) {
+    const cost = CONFIG.slotCosts[S.slots - CONFIG.baseSlots];
+    h += `<div class="row up"><div class="grow"><div class="nm">陳列棚を増やす（${S.slots}枠 → ${S.slots + 1}枠）</div><p>一度にたくさん並べて、来店客を逃さない。</p></div>
+      <button class="btn" data-act="upSlot"${S.gold < cost ? ' disabled' : ''}>${fmt(cost)}G</button></div>`;
+  } else h += `<div class="row up dim"><div class="grow"><div class="nm">陳列棚（${S.slots}枠）</div><p>最大まで拡張済みです。</p></div></div>`;
+  // 仕入れルート
+  if (S.route < CONFIG.routes.length - 1) {
+    const next = CONFIG.routes[S.route + 1];
+    const names = ITEMS.filter(it => it.route === S.route + 1).map(it => it.name).join('、');
+    h += `<div class="row up"><div class="grow"><div class="nm">仕入れルート：${next.name}</div><p>${names}${S.route + 1 === 2 ? '（入荷はまれ）' : ''}が仕入れられるようになる。</p></div>
+      <button class="btn" data-act="upRoute"${S.gold < next.cost ? ' disabled' : ''}>${fmt(next.cost)}G</button></div>`;
+  } else h += `<div class="row up dim"><div class="grow"><div class="nm">仕入れルート</div><p>すべて開拓済みです。</p></div></div>`;
+  // 宣伝
+  if (S.ad < CONFIG.adCosts.length) {
+    const cost = CONFIG.adCosts[S.ad];
+    h += `<div class="row up"><div class="grow"><div class="nm">宣伝ビラ Lv${S.ad + 1}</div><p>来店するお客さんが毎日 +2人 増える。（現在 Lv${S.ad}）</p></div>
+      <button class="btn" data-act="upAd"${S.gold < cost ? ' disabled' : ''}>${fmt(cost)}G</button></div>`;
+  } else h += `<div class="row up dim"><div class="grow"><div class="nm">宣伝ビラ</div><p>最大レベルです。</p></div></div>`;
+  h += `<div class="sm" style="margin-top:8px">評判（★）が上がるほど、お客さんが増え、お金持ちも来やすくなります。</div>`;
+  return h;
+}
+
+function buyUpgrade(kind) {
+  if (kind === 'slot') {
+    if (S.slots >= CONFIG.maxSlots) return;
+    const cost = CONFIG.slotCosts[S.slots - CONFIG.baseSlots];
+    if (S.gold < cost) { toast('ゴールドが足りません'); return; }
+    S.gold -= cost; S.slots++; S.shelf.push(null);
+    toast(`陳列棚が${S.slots}枠になりました`);
+  } else if (kind === 'route') {
+    if (S.route >= CONFIG.routes.length - 1) return;
+    const next = CONFIG.routes[S.route + 1];
+    if (S.gold < next.cost) { toast('ゴールドが足りません'); return; }
+    S.gold -= next.cost; S.route++;
+    const newItems = ITEMS.filter(it => it.route === S.route);
+    let added = 0;
+    for (const it of newItems) {
+      if (Math.random() <= it.appear) { S.offers[it.id] = { qty: randInt(it.stock[0], it.stock[1]), cost: Math.max(1, Math.round(it.cost * rnd(0.85, 1.2))) }; added++; }
+    }
+    if (!added) { const it = newItems[0]; S.offers[it.id] = { qty: randInt(it.stock[0], it.stock[1]), cost: Math.max(1, Math.round(it.cost * rnd(0.85, 1.2))) }; }
+    toast(`${next.name}と取引できるようになりました`);
+  } else if (kind === 'ad') {
+    if (S.ad >= CONFIG.adCosts.length) return;
+    const cost = CONFIG.adCosts[S.ad];
+    if (S.gold < cost) { toast('ゴールドが足りません'); return; }
+    S.gold -= cost; S.ad++;
+    toast('宣伝ビラを配りました。来店客が増えます');
+  }
+  save(); renderAll();
+}
+
+function showPicker(slotIdx) {
+  const ids = Object.keys(S.inv);
+  if (!ids.length) { toast('倉庫に商品がありません。「仕入れ」で買いましょう'); return; }
+  const cur = S.shelf[slotIdx];
+  let h = `<div class="dialog"><h3>どれを並べる？</h3><div class="sm" style="margin-bottom:6px">同じ商品なら追加、違う商品なら入れ替えます。</div>`;
+  for (const id of ids) {
+    const it = ITEM_BY_ID[id], inv = S.inv[id];
+    h += `<div class="row" data-act="place" data-slot="${slotIdx}" data-id="${id}"><img class="ico" src="${iconSrc(it)}" alt="">
+      <div class="grow"><div class="nm">${it.name}<span class="tag">${TYPE_NAMES[it.type]}</span></div><div class="sm">倉庫 ×${inv.qty} ／ 平均仕入れ ${fmt(inv.avg)}G ／ 相場 ${fmt(S.market[id])}G</div></div></div>`;
+  }
+  h += `<button class="btn sub big" data-act="closeModal">やめる</button></div>`;
+  showModal(h);
+}
+
+function showReport(r) {
+  const sign = r.profit >= 0 ? '+' : '';
+  showModal(`<div class="dialog"><h3>${r.day}日目 営業終了</h3>
+    <table class="rep">
+      <tr><td>来店</td><td>${r.visits}人</td></tr>
+      <tr><td>購入</td><td>${r.sold}人</td></tr>
+      <tr><td>売上</td><td>${fmt(r.revenue)}G</td></tr>
+      <tr><td>原価</td><td>${fmt(r.cost)}G</td></tr>
+      <tr><td>利益</td><td class="${r.profit >= 0 ? 'good' : 'bad'}">${sign}${fmt(r.profit)}G</td></tr>
+      <tr><td>評判</td><td>+${r.rep}（計 ★${S.rep}）</td></tr>
+      <tr><td>棚の売れ残り</td><td>${r.left}個</td></tr>
+      <tr><td>所持金</td><td>${fmt(r.gold)}G</td></tr>
+    </table>
+    ${r.rescue ? '<p class="note">常連さんから差し入れが届きました（+60G）。</p>' : ''}
+    <button class="btn big" data-act="nextDay">${r.day + 1}日目へ</button></div>`);
+}
+
+function showHelp() {
+  showModal(`<div class="dialog"><h3>あそびかた</h3><ol>
+    <li>「仕入れ」で武具を買う（値段は毎日変わります）</li>
+    <li>「陳列」で棚に並べて、価格を決める</li>
+    <li>「開店する」でお客さんが来店。値引き交渉は「応じる／断る」を選ぶ</li>
+    <li>稼いだお金で「強化」。棚を増やし、レア装備の仕入れ先を開拓しよう</li></ol>
+    <button class="btn big" data-act="closeModal">はじめる</button></div>`);
+}
+
+function showMenu() {
+  showModal(`<div class="dialog"><h3>メニュー</h3>
+    <button class="btn big sub" data-act="help">あそびかた</button>
+    <button class="btn big sub" data-act="exportData">セーブデータを書き出す</button>
+    <button class="btn big sub" data-act="importData">セーブデータを読み込む</button>
+    <button class="btn big sub" data-act="resetAsk">最初からやり直す</button>
+    <button class="btn big" data-act="closeModal">閉じる</button></div>`);
+}
+
+function showExport() {
+  let code = '';
+  try { code = btoa(JSON.stringify(S)); } catch (e) { code = ''; }
+  showModal(`<div class="dialog"><h3>セーブデータの書き出し</h3>
+    <p class="sm">下の文字列をメモ帳などに保存しておくと、あとで復元できます。</p>
+    <textarea id="exportBox" readonly>${code}</textarea>
+    <div class="two"><button class="btn big" data-act="copyExport">コピー</button><button class="btn big sub" data-act="closeModal">閉じる</button></div></div>`);
+}
+
+function showImport() {
+  showModal(`<div class="dialog"><h3>セーブデータの読み込み</h3>
+    <p class="sm">書き出した文字列を貼り付けてください。現在のデータは上書きされます。</p>
+    <textarea id="importBox" placeholder="ここに貼り付け"></textarea>
+    <div class="two"><button class="btn big" data-act="doImport">読み込む</button><button class="btn big sub" data-act="closeModal">やめる</button></div></div>`);
+}
+
+function resetGame() {
+  S = newState(); genDay();
+  G.sim = null; G.phase = 'prep'; G.tab = 'buy';
+  save(); hideModal(); renderAll(); toast('最初からスタートしました');
+}
+
+function act(name, d) {
+  switch (name) {
+    case 'tab': G.tab = d.tab; renderAll(); break;
+    case 'buy': buyItem(d.id, parseInt(d.n, 10) || 1); break;
+    case 'pick': showPicker(parseInt(d.slot, 10)); break;
+    case 'place': placeOnShelf(parseInt(d.slot, 10), d.id); hideModal(); save(); renderAll(); break;
+    case 'tier': { const sl = S.shelf[parseInt(d.slot, 10)]; if (sl) { sl.tier = (sl.tier + 1) % TIERS.length; save(); renderAll(); } break; }
+    case 'ret': returnSlot(parseInt(d.slot, 10)); save(); renderAll(); break;
+    case 'upSlot': buyUpgrade('slot'); break;
+    case 'upRoute': buyUpgrade('route'); break;
+    case 'upAd': buyUpgrade('ad'); break;
+    case 'open': startOpen(); break;
+    case 'speed': if (G.sim) { G.sim.speed = parseInt(d.v, 10) || 1; renderOpenFooter(); } break;
+    case 'closeShop': if (G.sim && !G.sim.closing) { G.sim.closing = true; log('閉店の準備をします。', 'note'); renderOpenFooter(); } break;
+    case 'haggleYes': resolveHaggle(true); break;
+    case 'haggleNo': resolveHaggle(false); break;
+    case 'nextDay': hideModal(); renderAll(); break;
+    case 'closeModal': hideModal(); break;
+    case 'menu': showMenu(); break;
+    case 'help': showHelp(); break;
+    case 'exportData': showExport(); break;
+    case 'copyExport': {
+      const box = $('exportBox'); box.focus(); box.select();
+      let ok = false;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(box.value); ok = true; } } catch (e) { /* 下のフォールバック */ }
+      if (!ok) { try { ok = document.execCommand('copy'); } catch (e) { ok = false; } }
+      toast(ok ? 'コピーしました' : '文字列を長押しでコピーしてください');
+      break;
+    }
+    case 'importData': showImport(); break;
+    case 'doImport': {
+      try {
+        const ns = sanitizeState(JSON.parse(atob($('importBox').value.trim())));
+        S = ns; ensureMarket();
+        G.sim = null; G.phase = 'prep'; G.tab = 'buy';
+        save(); hideModal(); renderAll(); toast('読み込みました');
+      } catch (e) { toast('読み込めませんでした。文字列を確認してください'); }
+      break;
+    }
+    case 'resetAsk':
+      showModal(`<div class="dialog"><h3>最初からやり直す？</h3><p>今のデータは消えます。必要なら先に書き出しておいてください。</p>
+        <div class="two"><button class="btn big" data-act="resetYes">やり直す</button><button class="btn big sub" data-act="closeModal">やめる</button></div></div>`);
+      break;
+    case 'resetYes': resetGame(); break;
+  }
+}
+
+/* ---------- 起動 ---------- */
+function loop(ts) {
+  const dt = Math.min(0.1, (ts - (G.last || ts)) / 1000);
+  G.last = ts; G.time += dt;
+  if (G.phase === 'open' && G.sim && !G.modalOpen) updateSim(dt);
+  drawScene();
+  requestAnimationFrame(loop);
+}
+
+function init() {
+  const cv = $('scene');
+  G.ctx = cv.getContext('2d');
+  G.ctx.imageSmoothingEnabled = false;
+  const loaded = loadSave();
+  if (loaded) { S = loaded; ensureMarket(); }
+  else { S = newState(); genDay(); }
+  $('app').addEventListener('click', e => {
+    const el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    act(el.dataset.act, el.dataset);
+  });
+  preloadImages();
+  renderAll();
+  if (!S.helpSeen) { S.helpSeen = true; save(); showHelp(); }
+  requestAnimationFrame(loop);
+}
+init();
+</script>
+</body>
+</html>
